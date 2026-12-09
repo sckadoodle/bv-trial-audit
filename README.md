@@ -23,12 +23,15 @@ asks Claude to extract, for each one:
 It then prints a side-by-side table and flags the trials whose conclusions reach further than their
 reported evidence.
 
+Every paper is audited three times, and the notebook reports what the runs agreed on.
+
 ## Running it
 
 1. Click the Colab badge above.
 2. Add an [Anthropic API key](https://console.anthropic.com) as a Colab secret named
    `ANTHROPIC_API_KEY` (key icon in the left sidebar, notebook access on).
-3. Run all cells. A full run costs well under a dollar.
+3. Run all cells. A full run is three calls per paper and still costs well under a dollar; set
+   `N_RUNS = 1` for a third of the cost and none of the stability information.
 
 Nothing else is needed. Full texts are fetched at runtime from the
 [PubMed Central Open Access subset](https://www.ncbi.nlm.nih.gov/pmc/tools/openftlist/); no login,
@@ -46,6 +49,17 @@ Three choices in the prompt do most of the work:
   things: one is a gap in the evidence, the other is evidence.
 - **Scope, not quality.** Whether a conclusion is bounded by the population studied is answerable
   from the text. Whether the trial was well designed is not, and is left to the reader.
+- **Nothing is dropped.** A paper PMC cannot serve stays in the table marked *not assessed*, with the
+  reason attached, rather than disappearing from the output. `MANUAL_TEXT` takes pasted full text for
+  any paper reachable another way. A study that silently vanishes from an audit is the failure the
+  audit is supposed to catch.
+- **Verdicts carry their own stability.** Each paper is audited three times and the table reports the
+  answer most runs gave, with the agreement shown per field. This exists because running an earlier
+  version twice changed two of the six `conclusion_scoped` verdicts. A quoted sentence can be checked
+  against the paper by anyone; a verdict cannot, so a verdict reported without its variance is worse
+  than a quote. Only the numeric and categorical fields are compared — the quoted fields differ in
+  wording between runs without differing in substance, and scoring those as exact strings would
+  report instability that is not there.
 
 ## What this is not
 
